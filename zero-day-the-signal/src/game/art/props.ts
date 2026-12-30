@@ -610,7 +610,44 @@ function drawFence(b: SpriteBuffer): void {
   }
 }
 
+/** A front-facing cottage, with a lit porch opening onto the drive. */
+function drawHouse(b: SpriteBuffer): void {
+  // Chimney and plaster facade.
+  bevelRamp(b, 191, 5, 17, 37, 'wood')
+  fillRect(b, 15, 66, 226, 90, 'wall')
+  fillRect(b, 15, 70, 226, 5, 'wallShade')
+  fillRect(b, 15, 145, 226, 11, 'wallDeep')
+  for (let y = 83; y < 144; y += 9) line(b, 17, y, 239, y, 'wallLit')
+  // Broad pitched roof with a short overhang and staggered shingles.
+  for (let y = 12; y <= 75; y++) {
+    const half = Math.round(12 + (y - 12) * 1.85)
+    fillRect(b, 128 - half, y, half * 2, 1, y % 9 === 0 ? 'woodDeep' : 'rugShade')
+    if (y % 9 > 1) {
+      for (let x = 128 - half + 8 + (Math.floor(y / 9) % 2) * 9; x < 128 + half - 2; x += 19) {
+        b.set(x, y, 'rugDeep')
+      }
+    }
+  }
+  fillRect(b, 0, 75, 256, 4, 'woodDeep')
+  // Door and porch step sit on the front edge of the footprint.
+  bevelRamp(b, 116, 94, 25, 53, 'wood')
+  fillRect(b, 120, 99, 17, 44, 'woodShade')
+  fillRect(b, 124, 103, 9, 13, 'warnLit')
+  b.set(134, 127, 'warnLit')
+  fillRect(b, 107, 147, 43, 5, 'wallLit')
+  fillRect(b, 102, 152, 53, 4, 'wallShade')
+  for (const x of [36, 173]) {
+    bevelRamp(b, x, 94, 43, 36, 'wood')
+    fillRect(b, x + 4, 98, 35, 27, 'warnLit')
+    fillRect(b, x + 20, 98, 3, 27, 'woodShade')
+    fillRect(b, x + 4, 111, 35, 2, 'woodShade')
+    fillRect(b, x - 2, 130, 47, 3, 'woodDeep')
+  }
+  fillRect(b, 145, 92, 4, 7, 'warnLit')
+}
+
 const BUILDERS = {
+  house: drawHouse,
   desk: drawDesk,
   hubTerminal: drawHubTerminal,
   laptopTable: drawLaptopTable,
@@ -662,7 +699,7 @@ const BUILDERS = {
  * Wall-mounted props hang on the shell and the lobby rug lies flat on the
  * floor: neither casts a ground shadow onto anything.
  */
-const NO_SHADOW: readonly PropKey[] = ['noticeboard', 'whiteboard', 'poster', 'banner', 'rugLobby']
+const NO_SHADOW: readonly PropKey[] = ['noticeboard', 'whiteboard', 'poster', 'banner', 'rugLobby', 'house']
 
 /**
  * Every PropKey -> its buffer at `meta.w * TILE` x `meta.visualH * TILE`,

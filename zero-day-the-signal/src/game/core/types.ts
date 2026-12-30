@@ -166,6 +166,7 @@ export type PropKey =
   | 'bush'
   | 'rock'
   | 'fence'
+  | 'house'
 
 export interface PropMeta {
   /** Footprint in tiles. */
@@ -240,6 +241,7 @@ export const PROP_META: Record<PropKey, PropMeta> = {
   bush: { w: 1, h: 1, solid: true, visualH: 1 },
   rock: { w: 1, h: 1, solid: true, visualH: 1 },
   fence: { w: 1, h: 1, solid: true, visualH: 1 },
+  house: { w: 8, h: 5, solid: true, visualH: 5 },
 }
 
 /** Characters. Four rigs from one template. Proxy is never a sprite. */

@@ -245,14 +245,12 @@ function paint(): { rows: string[]; grid: string[][] } {
     }
   }
   stamp(WORK_END.x - 3, WORK_END.y - 2, WORK_END.x + 3, WORK_END.y + 2, 'v')
-  stamp(HOME_END.x - 5, HOME_END.y - 2, HOME_END.x + 3, HOME_END.y + 2, 'v')
-  // Something standing behind each door. A door with nothing behind it is a tile with a
-  // verb on it, and from a car, at speed, the thing that says "here, this is the place"
-  // is a wall and a doorway, not a prompt.
   stamp(0, WORK_END.y - 5, WORK_END.x - 4, WORK_END.y + 5, 'r')
-  stamp(HOME_END.x + 4, HOME_END.y - 6, WIDTH - 1, HOME_END.y + 6, 'r')
   stamp(WORK_END.x - 3, WORK_END.y, WORK_END.x - 3, WORK_END.y, 'D')
-  stamp(HOME_END.x + 3, HOME_END.y, HOME_END.x + 3, HOME_END.y, 'D')
+  // The cottage faces south. Its drive joins the road from the north, with
+  // enough room to turn fully off the carriageway before getting out.
+  stamp(108, 1, 115, 5, 'g')
+  stamp(110, 6, 115, 10, 'v')
 
   return { rows: grid.map((row) => row.join('')), grid }
 }
@@ -312,7 +310,8 @@ function dress(): PropPlacement[] {
     }
     return true
   }
-  const tileAt = (x: number, y: number): TileKey | string | undefined => MAP.grid[y]?.[x]
+  const reserved = (x: number, y: number): boolean => x >= 108 && x <= 115 && y >= 1 && y <= 5
+  const tileAt = (x: number, y: number): TileKey | string | undefined => reserved(x, y) ? undefined : MAP.grid[y]?.[x]
 
   let sinceLamp = 0
   let sinceCar = 0
@@ -401,11 +400,11 @@ function dress(): PropPlacement[] {
   // already has something standing on it.
   for (let y = 2; y < HEIGHT - 3; y += 1) {
     for (let x = 2; x < WIDTH - 3; x += 1) {
-      if (MAP.grid[y]?.[x] !== 'g') continue
+      if (tileAt(x, y) !== 'g') continue
       if (!free(x, y)) continue
       const roll = noise(x, y, 11)
-      if (roll > 0.07) continue
-      props.push({ key: roll > 0.055 ? 'bush' : 'tree', x, y })
+      if (roll > 0.16) continue
+      props.push({ key: roll > 0.12 ? 'bush' : 'tree', x, y })
       claim(x, y)
     }
   }
@@ -418,6 +417,7 @@ function dress(): PropPlacement[] {
   ] as const) {
     if (tileAt(x, y) === 'p' && free(x, y)) props.push({ key, x, y })
   }
+  props.push({ key: 'house', x: 108, y: 1 })
   return props
 }
 
@@ -467,18 +467,18 @@ export const roadRoom: RoomDef = {
   interactables: [
     {
       id: 'drive',
-      x: HOME_END.x - 5,
-      y: HOME_END.y - 2,
-      span: { w: 5, h: 5 },
+      x: 110,
+      y: 6,
+      span: { w: 6, h: 4 },
       label: 'Your drive',
       labelDriving: 'Pull in and get out',
       action: { kind: 'getOut', spawn: 'homeKerb' },
     },
     {
       id: 'home-door',
-      x: HOME_END.x + 3,
-      y: HOME_END.y,
-      facing: 'right',
+      x: 112,
+      y: 6,
+      facing: 'up',
       label: 'Go inside',
       action: { kind: 'exit', toRoom: 'home', spawn: 'fromDrive' },
     },
@@ -509,10 +509,10 @@ export const roadRoom: RoomDef = {
     /** The inner south lane at the office end, where the evening drive begins. */
     fromStreet: { x: WORK_END.x + 1, y: WORK_END.y },
     /** The same lane at the far end, where the morning one does. */
-    fromHome: { x: HOME_END.x - 1, y: HOME_END.y },
+    fromHome: { x: 113, y: 8 },
     entry: { x: WORK_END.x + 1, y: WORK_END.y },
     /** Your own pavement, beside your own front door. */
-    homeKerb: { x: HOME_END.x + 2, y: HOME_END.y + 2 },
+    homeKerb: { x: 112, y: 6 },
     /** The pavement by the office, after the morning drive. */
     workKerb: { x: WORK_END.x, y: WORK_END.y + 2 },
   },
@@ -558,7 +558,7 @@ export const roadRoom: RoomDef = {
     // office end and ends at home; the morning drive is the same road in reverse.
     destinations: [
       { from: 'fromStreet', dir: 'right', x: HOME_END.x, y: HOME_END.y },
-      { from: 'fromHome', dir: 'left', x: WORK_END.x, y: WORK_END.y },
+      { from: 'fromHome', dir: 'down', x: WORK_END.x, y: WORK_END.y },
     ],
   },
 }

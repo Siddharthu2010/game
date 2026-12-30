@@ -246,14 +246,6 @@ export class Car {
    * zero into reverse and steering comes back the instant it does.
    */
   update(dt: number, cmd: DriveCommand, collide: Collider, speedScale: number): void {
-    if (Math.abs(this.speed) > CAR_TURN_MIN_SPEED && cmd.steer !== 0) {
-      // Reversing steers the other way, as it does in a car. The back of the car is
-      // what is swinging through the arc, and the front follows it.
-      const backwards = this.speed < 0 ? -1 : 1
-      const grip = 0.35 + 0.65 * Math.min(1, Math.abs(this.speed) / CAR_GRIP_SPEED)
-      this.heading = wrapAngle(this.heading + cmd.steer * CAR_TURN_RATE * grip * backwards * dt)
-    }
-
     const max = CAR_MAX_SPEED * speedScale
     if (cmd.throttle) {
       this.speed += ACCEL * dt
@@ -269,19 +261,30 @@ export class Car {
     if (this.speed > max) this.speed = max
     if (this.speed < -CAR_MAX_REVERSE * speedScale) this.speed = -CAR_MAX_REVERSE * speedScale
 
-    const dx = this.forwardX * this.speed * dt
-    const dy = this.forwardY * this.speed * dt
-
-    // Axis-separated, exactly like `Player.update`. It is what lets a scraping side
-    // contact with a kerb slow you without stopping you dead — which matters more on a
-    // diagonal than on a cardinal, because a diagonal car has two edges near the kerb
-    // and only one of them is doing anything useful.
-    this.pos.x += dx
-    if (this.touches(collide)) this.pos.x -= dx
-    this.pos.y += dy
-    if (this.touches(collide)) this.pos.y -= dy
-
-    if (this.touches(collide)) this.speed = 0
+    // Integrate in short steps so a slow frame cannot jump a kerb. Test the
+    // rotated body too: turning while touching a wall must not embed the car.
+    const steps = Math.max(1, Math.ceil(Math.abs(this.speed * dt) / 3),
+      Math.ceil(CAR_TURN_RATE * dt / 0.08))
+    const step = dt / steps
+    let moved = false
+    for (let i = 0; i < steps; i++) {
+      if (Math.abs(this.speed) > CAR_TURN_MIN_SPEED && cmd.steer !== 0) {
+        const previous = this.heading
+        const grip = 0.35 + 0.65 * Math.min(1, Math.abs(this.speed) / CAR_GRIP_SPEED)
+        this.heading = wrapAngle(previous + cmd.steer * CAR_TURN_RATE * grip *
+          (this.speed < 0 ? -1 : 1) * step)
+        if (this.touches(collide)) this.heading = previous
+      }
+      const dx = this.forwardX * this.speed * step
+      const dy = this.forwardY * this.speed * step
+      this.pos.x += dx
+      if (this.touches(collide)) this.pos.x -= dx
+      else if (Math.abs(dx) > 0.0001) moved = true
+      this.pos.y += dy
+      if (this.touches(collide)) this.pos.y -= dy
+      else if (Math.abs(dy) > 0.0001) moved = true
+    }
+    if (!moved && Math.abs(this.speed) > 0) this.speed = 0
   }
 
   /**

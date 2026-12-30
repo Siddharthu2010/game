@@ -74,6 +74,7 @@ export function rectanglesOverlap(a: Rect, b: Rect): boolean {
 }
 
 export const PROP_NAMES: Record<PropKey, string> = {
+  house: 'house',
   desk: 'desk', hubTerminal: 'hub terminal', laptopTable: 'laptop table',
   signInTable: 'sign-in table', printer: 'printer', foldingChair: 'folding chair',
   officeChair: 'office chair', roundTable: 'round table', noticeboard: 'noticeboard',
