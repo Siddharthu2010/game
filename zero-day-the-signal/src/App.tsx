@@ -103,7 +103,7 @@ export default function App() {
          * and the controls that matter live inside the window instead: the facilitator
          * buttons top right, the three meters bottom right. Nothing else frames the scene.
          */}
-        <div className="relative h-[100vh] w-full overflow-hidden bg-[var(--zd-surface)]">
+        <div className="relative h-[100vh] w-full overflow-hidden bg-black">
           <WorldScene />
 
           <div className="pointer-events-none absolute left-3 top-3 z-10 rounded bg-[var(--zd-panel)]/85 px-2 py-1 text-[11px] uppercase tracking-widest text-[var(--zd-muted)]">
