@@ -26,7 +26,7 @@ export function ObjectiveBanner({ text, alarm }: ObjectiveBannerProps): JSX.Elem
       // BELOW the window chrome (z-30) and its scrim (z-20). At z-40 this sat on
       // top of every anchored window and ate its title bar — the Route 9 drive
       // window read "ROUTE 9 —" with the rest of the caption under the banner.
-      className="pointer-events-none absolute inset-x-0 top-2 z-10 flex justify-center px-3"
+      className="pointer-events-none absolute inset-x-0 top-14 z-10 flex justify-center px-3"
       aria-live="polite"
     >
       <div

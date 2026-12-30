@@ -26,7 +26,7 @@ export function WorldSubtitles({ text }: WorldSubtitlesProps): JSX.Element | nul
     // bottom of the screen sat on top of the car — the one thing the player must be able
     // to see while steering. Up here it reads over pavement, which never moves.
     <div
-      className="pointer-events-none absolute inset-x-0 top-16 z-10 flex justify-center px-4 sm:top-20"
+      className="pointer-events-none absolute inset-x-0 top-24 z-10 flex justify-center px-4 sm:top-28"
       aria-live="polite"
     >
       <p

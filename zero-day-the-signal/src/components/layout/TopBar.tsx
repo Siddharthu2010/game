@@ -15,8 +15,9 @@ export function TopBar({ onOpenSettings, onTogglePause, paused }: TopBarProps) {
   const { episode } = useStory()
   const { t } = useVocabulary()
 
+  // pr-16 keeps the buttons clear of the theme toggle floated in the window corner.
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--zd-border)] bg-[var(--zd-wash-20)] px-4 py-2">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[var(--zd-border)] bg-[var(--zd-wash-20)] py-2 pl-4 pr-16">
       <div className="flex min-w-0 items-center gap-3">
         <span className="rounded bg-[var(--zd-security)]/15 px-2 py-0.5 text-xs font-semibold text-[var(--zd-security)]">
           EP{episode?.episode ?? '–'}

@@ -459,7 +459,7 @@ export class GameWorld implements WorldBridge {
         : road.redAhead() >= 0
           ? 'Red ahead — lift off [W] and brake [S]'
           : road.nearlyHome
-            ? 'Your drive is on the right — pull in, then [E]'
+            ? 'Pull in to your drive, then [E]'
             : 'Drive home — hold [W] · steer [A] [D] · brake [S]'
     if (text !== this.objective) this.objective = text
   }

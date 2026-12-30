@@ -506,11 +506,17 @@ export const roadRoom: RoomDef = {
   exits: [],
 
   spawns: {
-    /** The inner south lane at the office end, where the evening drive begins. */
-    fromStreet: { x: WORK_END.x + 1, y: WORK_END.y },
+    /**
+     * The inner south lane at the office end, where the evening drive begins.
+     *
+     * Five tiles east of the apron, not one: the pull-over zone at this end covers
+     * x 5..8, and a car that starts inside its own pull-over is offered "pull up and get
+     * out" the moment you get in — a prompt that means nothing yet.
+     */
+    fromStreet: { x: WORK_END.x + 5, y: WORK_END.y },
     /** The same lane at the far end, where the morning one does. */
     fromHome: { x: 113, y: 8 },
-    entry: { x: WORK_END.x + 1, y: WORK_END.y },
+    entry: { x: WORK_END.x + 5, y: WORK_END.y },
     /** Your own pavement, beside your own front door. */
     homeKerb: { x: 112, y: 6 },
     /** The pavement by the office, after the morning drive. */
@@ -557,7 +563,7 @@ export const roadRoom: RoomDef = {
     // Which end a drive from each spawn is going to. The evening drive starts at the
     // office end and ends at home; the morning drive is the same road in reverse.
     destinations: [
-      { from: 'fromStreet', dir: 'right', x: HOME_END.x, y: HOME_END.y },
+      { from: 'fromStreet', dir: 'right', x: 112, y: 7 },
       { from: 'fromHome', dir: 'down', x: WORK_END.x, y: WORK_END.y },
     ],
   },

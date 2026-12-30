@@ -74,7 +74,7 @@ export class Renderer {
   constructor(canvas: HTMLCanvasElement, registry: SpriteRegistry) {
     this.canvas = canvas
     this.registry = registry
-    const ctx = canvas.getContext('2d', { alpha: false })
+    const ctx = canvas.getContext('2d', { alpha: true })
     if (!ctx) throw new Error('[ZeroDay] canvas 2D context unavailable')
     this.ctx = ctx
     ctx.imageSmoothingEnabled = false
@@ -228,8 +228,7 @@ export class Renderer {
     // World position of screen (0,0). Integer or nothing blurs.
     const ox = Math.round(opts.cameraOrigin.x - opts.shake.x)
     const oy = Math.round(opts.cameraOrigin.y - opts.shake.y)
-    // Art pixels spanned by the whole canvas — everything past the world edge
-    // gets the ink letterbox colour.
+    // Art pixels spanned by the whole canvas.
     const viewW = this.canvas.width / scale
     const viewH = this.canvas.height / scale
     // SCREEN space, not world space. The transform above already scales art
@@ -239,8 +238,12 @@ export class Renderer {
     // stale floor that do not move with the camera. That was the "orange shading
     // patches" bug — and because the canvas is never cleared, the strip is only
     // as large as the camera's offset from the world's origin.
-    ctx.fillStyle = color('ink')
-    ctx.fillRect(0, 0, viewW + 1, viewH + 1)
+    //
+    // The canvas is cleared rather than painted: the space past the world edge is
+    // the letterbox, and it is supposed to be the page showing through, not a dark
+    // band around the room. A border around the game is exactly what the frame
+    // removal was for.
+    ctx.clearRect(0, 0, viewW + 1, viewH + 1)
 
     if (this.floorCanvas) ctx.drawImage(this.floorCanvas, -ox, -oy)
 
@@ -296,11 +299,14 @@ export class Renderer {
     }
 
     if (opts.lighting && opts.lighting.alpha > 0.001) {
-      // One flat rect over the whole canvas: the cheapest possible mood wash.
-      // Screen space for the same reason as the ink backdrop above.
+      // One flat rect over the world: the cheapest possible mood wash. It is clipped
+      // to the world rather than the canvas because the letterbox is not part of the
+      // scene — a night room tinting the empty space beside it is a border you did not
+      // ask for. The world is drawn at (-ox, -oy), so that is where its rect starts.
+      const world = opts.map.worldSize()
       ctx.globalAlpha = Math.min(1, opts.lighting.alpha)
       ctx.fillStyle = color(opts.lighting.color)
-      ctx.fillRect(0, 0, viewW + 1, viewH + 1)
+      ctx.fillRect(-ox, -oy, world.w, world.h)
       ctx.globalAlpha = 1
     }
 
